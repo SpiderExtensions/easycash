@@ -1,0 +1,1417 @@
+# ULTRA MASTER BUILD PROMPT
+# EASY CASH WALLET
+## ক্ষুদ্র প্রেরণা — Complete Financial, Microfinance, Loan & Installment Management Web Application
+
+Act as a senior full-stack software architect, principal frontend engineer, backend engineer, Firebase specialist, database architect, UI/UX designer, security engineer, and QA automation engineer.
+
+Your task is to build a complete, production-oriented, highly advanced financial management WEB APPLICATION named **Easy Cash Wallet**, operated by an organization named **ক্ষুদ্র প্রেরণা**.
+
+This is a complete transformation of the previous Khudro Proyas Management System into a modern, premium, cloud-connected web application.
+
+IMPORTANT: This is NOT a native Android application, NOT a Windows desktop application, and NOT a static website.
+
+Build a complete responsive web application that works through browsers on:
+- Android smartphones
+- iPhones
+- Tablets
+- Windows computers
+- macOS computers
+- Desktop browsers
+
+The application must be installable as a Progressive Web App (PWA), where supported.
+
+==================================================
+01. PROJECT IDENTITY & BRANDING
+==================================================
+
+Application Name: Easy Cash Wallet
+
+Organization Name: ক্ষুদ্র প্রেরণা
+
+English Organization Name: Khudro Prerona
+
+Application Category:
+Digital Financial Management, Microfinance, Loan Management, Installment Collection and Accounting.
+
+Brand Identity:
+- Premium financial technology aesthetic.
+- Modern digital wallet appearance.
+- Professional banking dashboard experience.
+- Sophisticated and trustworthy interface.
+- Minimal but visually impressive.
+
+Design direction:
+
+Create a completely modern digital financial interface inspired by premium fintech platforms.
+
+Primary theme:
+- Deep black / dark navy backgrounds.
+- Premium white typography.
+- Electric blue accents.
+- Subtle cyan gradients.
+- Emerald green for successful transactions.
+- Orange for pending transactions.
+- Red for overdue payments and critical warnings.
+
+Use:
+- Glassmorphism where appropriate.
+- Subtle animated gradients.
+- Smooth page transitions.
+- Premium hover effects.
+- Animated financial cards.
+- Modern charts.
+- Beautiful data visualizations.
+- Smooth sidebar animations.
+- Animated modal transitions.
+- Interactive transaction timelines.
+- Professional skeleton loading.
+- Elegant notification animations.
+
+The UI must feel like a premium financial technology product, not a generic AI-generated dashboard.
+
+Provide:
+- Dark mode.
+- Light mode.
+- System theme.
+- Persistent theme preference.
+- Bangla language.
+- English language.
+- Responsive layouts.
+- Consistent typography.
+- Proper spacing.
+- Beautiful empty states.
+
+Default language: Bangla.
+
+Default currency: Bangladeshi Taka (৳).
+
+Timezone: Asia/Dhaka.
+
+Date format: DD/MM/YYYY.
+
+Use a consistent design system across every page.
+
+==================================================
+02. MOST IMPORTANT: COMPLETE FIREBASE INTEGRATION
+==================================================
+
+Firebase must be the actual backend infrastructure of the entire application.
+
+Do not build a frontend-only prototype.
+
+Use Google Firebase services:
+
+1. Firebase Authentication
+2. Cloud Firestore
+3. Firebase Storage
+4. Firebase Security Rules
+5. Firebase Cloud Functions where required
+6. Firebase Cloud Messaging where supported
+7. Firebase App Check where appropriate.
+
+The entire application must use one centralized Firebase project and one consistent data architecture.
+
+IMPORTANT AUTOMATION REQUIREMENT:
+
+I am building this application inside Google AI Studio Build Mode.
+
+I want Google AI Studio to automatically configure and connect Firebase wherever its integration capabilities permit.
+
+When the application requires Firebase:
+- Trigger the native Google AI Studio Firebase integration.
+- Ask me to enable Firebase using the integration interface.
+- Create or connect the Firebase project through the authorized integration.
+- Automatically configure Cloud Firestore.
+- Automatically configure Firebase Authentication.
+- Generate Firebase client initialization code.
+- Generate Firestore collection architecture.
+- Generate Firestore Security Rules.
+- Generate Storage Security Rules.
+- Configure Firebase Storage.
+- Generate required backend functions.
+- Connect all application modules to the same Firebase backend.
+
+Do not ask me to manually write Firebase configuration code.
+
+Do not ask me to manually create individual collections.
+
+Do not leave Firebase configuration as an unfinished task.
+
+Do not create fake Firebase integration.
+
+If a required action needs my Google Account authorization, show the exact native authorization step and continue automatically after approval.
+
+Do not claim that Firebase is connected until the connection is actually verified.
+
+FIREBASE CONFIGURATION REQUIREMENTS:
+
+- Generate a centralized Firebase configuration module.
+- Reuse the same Firebase instance across the entire application.
+- Avoid duplicate Firebase initialization.
+- Use environment-aware configuration.
+- Never expose service account credentials.
+- Never expose Admin SDK private keys.
+- Never hardcode privileged secrets.
+- Do not require manual code editing after GitHub export.
+- Do not create unnecessary API keys.
+- Do not make the application dependent on manually editing an .env.example file.
+
+If public Firebase web configuration is required, generate and manage it using the available Firebase integration.
+
+If Vercel environment variables are required, prepare the complete configuration and explain only the necessary one-time authorization or dashboard action.
+
+Never commit private credentials or secrets to GitHub.
+
+Do not put private keys or privileged credentials in frontend code.
+
+==================================================
+03. APPLICATION ARCHITECTURE
+==================================================
+
+Build a clean, maintainable, scalable full-stack architecture.
+
+Preferred frontend:
+- React
+- TypeScript
+- Vite or another compatible modern framework if justified.
+- Tailwind CSS.
+- A professional component system.
+- Lucide icons.
+- Reusable UI components.
+
+Backend:
+- Firebase Authentication.
+- Cloud Firestore.
+- Firebase Storage.
+- Firebase Cloud Functions.
+
+Use:
+- Modular architecture.
+- Reusable services.
+- Centralized error handling.
+- Typed database models.
+- Form validation.
+- Protected routes.
+- Role-based route guards.
+- Loading and error boundaries.
+- Server-side validation for sensitive operations.
+
+All financial calculations and privileged financial operations must be validated in trusted backend code.
+
+Never rely exclusively on frontend calculations or frontend role checks.
+
+==================================================
+04. USER ROLES & PERMISSION SYSTEM
+==================================================
+
+Create five roles:
+
+1. Super Admin
+2. Admin
+3. Employee
+4. Collection Officer
+5. Customer
+
+Each role must have an independent dashboard and permission system.
+
+FIRST REGISTRATION OWNERSHIP RULE:
+
+The first successfully registered user must become the permanent Super Admin.
+
+Implementation requirements:
+- Use an atomic server-side initialization mechanism.
+- Prevent multiple first-admin registrations.
+- Subsequent public registrations must become Customers.
+- Public registration must never offer an Admin role.
+- Only Super Admin can promote a user to Admin.
+- Super Admin can create Employees and Collection Officers.
+- Admin cannot promote themselves to Super Admin.
+- No other account can replace the original Super Admin.
+- Record all role changes in permanent audit logs.
+
+Do not implement first-admin initialization using a simple frontend condition.
+
+==================================================
+05. AUTHENTICATION & ACCOUNT MANAGEMENT
+==================================================
+
+Create a premium authentication experience.
+
+Pages:
+- Welcome / Landing Page.
+- Login.
+- Registration.
+- Forgot Password.
+- Password Reset.
+- Account Verification.
+- Profile Setup.
+- Logout.
+
+Registration information:
+- Full Name.
+- Mobile Number.
+- Email (optional).
+- Password, where supported.
+- Confirm Password.
+- Terms and Conditions.
+
+Use Firebase Authentication.
+
+Support an appropriate real authentication method:
+- Phone OTP authentication where configured.
+- Email/password authentication.
+- Google Sign-In where enabled.
+
+Do not pretend that an SMS OTP has been sent if the provider is not configured.
+
+Validate Bangladeshi phone numbers.
+
+Prevent duplicate accounts.
+
+Provide:
+- Secure authentication state.
+- Session handling.
+- Logout.
+- Account recovery.
+- Login history where supported.
+- Account status management.
+
+==================================================
+06. SUPER ADMIN DASHBOARD
+==================================================
+
+Create an extremely advanced financial control dashboard.
+
+Financial overview cards:
+
+- Total Customers.
+- Verified Customers.
+- Pending KYC.
+- Pending Loan Applications.
+- Active Loans.
+- Completed Loans.
+- Total Loan Disbursed.
+- Total Principal Collected.
+- Total Interest Collected.
+- Total Outstanding Principal.
+- Today's Collection.
+- Today's Due.
+- Today's Overdue.
+- Total Income.
+- Total Expenses.
+- Available Cash Balance.
+- Total Employees.
+- Total Collection Officers.
+
+Interactive charts:
+
+- Daily Collection.
+- Weekly Collection.
+- Monthly Collection.
+- Loan Disbursement.
+- Outstanding Loans.
+- Customer Growth.
+- Income vs Expenses.
+- Overdue Collection.
+- Payment Success Rate.
+
+Date filters:
+- Today.
+- Yesterday.
+- Last 7 Days.
+- Last 30 Days.
+- This Month.
+- Previous Month.
+- Custom Date Range.
+
+All cards and charts must display actual Firebase data.
+
+Never use permanent dummy numbers.
+
+==================================================
+07. CUSTOMER KYC VERIFICATION
+==================================================
+
+Build a complete multi-step KYC workflow.
+
+Personal information:
+- Full Legal Name.
+- Father's Name.
+- Mother's Name.
+- Date of Birth.
+- Gender.
+- Mobile Number.
+- Alternative Number.
+- Email.
+- Occupation.
+- Monthly Income.
+- Marital Status.
+- Present Address.
+- Permanent Address.
+- Division.
+- District.
+- Upazila / Thana.
+- Union / Ward.
+- Village / Area.
+- Postal Code.
+
+Use searchable Bangladesh address dropdowns.
+
+NID verification:
+- NID Front Image.
+- NID Back Image.
+- NID Number.
+- Camera Capture.
+- Gallery Upload.
+- Preview.
+- Retake.
+- Replace.
+
+Face video verification:
+- Record a 15-second video.
+- Camera permission.
+- Recording countdown.
+- Recording progress.
+- Video preview.
+- Retake.
+- Secure upload.
+
+Use manual administrative verification. Do not claim automated government NID verification or biometric verification without an authorized integration.
+
+KYC statuses:
+- Not Started.
+- Incomplete.
+- Pending.
+- Under Review.
+- Approved.
+- Rejected.
+- Resubmission Required.
+
+Admin can:
+- Review customer information.
+- View submitted documents.
+- Play video.
+- Approve.
+- Reject with mandatory reason.
+- Request corrections.
+- Add internal notes.
+
+Only approved customers can apply for loans.
+
+==================================================
+08. LOAN APPLICATION MANAGEMENT
+==================================================
+
+Create a complete loan application module.
+
+Customer can submit:
+
+- Requested Loan Amount.
+- Loan Purpose.
+- Loan Category.
+- Repayment Frequency.
+- Requested Duration.
+- Preferred First Payment Date.
+- Monthly Income.
+- Monthly Expenses.
+- Existing Loan Details.
+- Employment Information.
+- Business Information.
+
+Loan categories:
+- Personal Loan.
+- Business Loan.
+- Emergency Loan.
+- Household Loan.
+- Other.
+
+Document upload:
+- NID Front.
+- NID Back.
+- Photograph.
+- Handwritten Application.
+- Income Proof.
+- Salary Certificate.
+- Business Documents.
+- Trade License.
+- Bank Statement.
+- Utility Bill.
+- Address Proof.
+- Guarantor Documents.
+- Additional Documents.
+
+Allow camera capture, upload, preview and replacement.
+
+Guarantor information:
+- Full Name.
+- Mobile Number.
+- NID.
+- Relationship.
+- Address.
+- Occupation.
+- Income.
+- Documents.
+- Explicit Consent.
+
+Loan statuses:
+- Draft.
+- Submitted.
+- Pending.
+- Under Review.
+- Documents Required.
+- Approved.
+- Rejected.
+- Cancelled.
+- Disbursement Pending.
+- Disbursed.
+
+Generate unique Application IDs.
+
+Example:
+E CW-LOAN-2026-000001
+
+Admin can review, recommend, approve, reject and request additional documents.
+
+If the approved amount differs from the requested amount, obtain customer consent before proceeding.
+
+==================================================
+09. ADVANCED LOAN & INSTALLMENT CALCULATOR
+==================================================
+
+Build a fully functional financial calculator.
+
+Input:
+- Loan Amount.
+- Interest / Service Charge Rate.
+- Flat Rate or Reducing Balance.
+- Loan Duration.
+- Daily / Weekly / Biweekly / Monthly frequency.
+- First Payment Date.
+
+Output:
+- Principal.
+- Interest.
+- Total Charges.
+- Total Repayment.
+- Number of Installments.
+- Installment Amount.
+- First Due Date.
+- Final Due Date.
+- Complete Repayment Schedule.
+
+Use configurable rates.
+
+Illustrative test rate:
+12% flat annual rate.
+
+This is a demonstration value, not a company policy or statement of legally permitted lending terms.
+
+Flat-rate formula:
+
+Interest = Principal × Annual Rate × Duration in Years.
+
+Total Repayment = Principal + Interest + Disclosed Charges.
+
+Installment = Total Repayment / Number of Installments.
+
+Support reducing-balance calculation separately.
+
+Use integer minor units or precise decimal arithmetic.
+
+Never use floating-point arithmetic for money.
+
+Handle final-installment rounding differences.
+
+Show complete repayment terms before customer confirmation.
+
+==================================================
+10. LOAN APPROVAL & DISBURSEMENT
+==================================================
+
+Create dedicated approval and disbursement pages.
+
+Admin must be able to:
+- Review applications.
+- Review KYC.
+- Check repayment history.
+- Review uploaded documents.
+- Add internal notes.
+- Approve or reject.
+- Set approved amount.
+- Record approval history.
+
+Disbursement methods:
+- Cash.
+- Bank Transfer.
+- Other approved methods.
+
+Record:
+- Loan ID.
+- Customer ID.
+- Approved Amount.
+- Actual Disbursed Amount.
+- Disbursement Date.
+- Payment Method.
+- Disbursed By.
+- Customer Acknowledgement.
+- Agreement Reference.
+
+Generate downloadable and printable receipts.
+
+Only confirmed disbursement can activate a loan.
+
+==================================================
+11. COMPLETE INSTALLMENT MANAGEMENT
+==================================================
+
+Generate automatic repayment schedules.
+
+Each installment must include:
+- Installment Number.
+- Due Date.
+- Due Amount.
+- Paid Amount.
+- Remaining Amount.
+- Payment Date.
+- Payment Method.
+- Status.
+
+Statuses:
+- Upcoming.
+- Due Today.
+- Partially Paid.
+- Paid.
+- Overdue.
+- Rescheduled.
+- Waived.
+
+Frequency:
+- Daily.
+- Weekly.
+- Biweekly.
+- Monthly.
+
+Customers can view:
+- Total Loan.
+- Total Paid.
+- Remaining Balance.
+- Next Installment.
+- Next Due Date.
+- Completed Installments.
+- Remaining Installments.
+- Payment History.
+
+Create an attractive animated repayment progress indicator.
+
+Allow authorized administrators to reschedule payments with documented reasons.
+
+==================================================
+12. BKASH, NAGAD & ROCKET PAYMENT MANAGEMENT
+==================================================
+
+Create a manual payment verification system.
+
+Payment methods:
+- bKash.
+- Nagad.
+- Rocket.
+
+Super Admin can:
+- Add company payment numbers.
+- Edit payment numbers.
+- Enable / Disable providers.
+- Configure Send Money instructions.
+- Configure provider-specific instructions.
+
+Customer payment form:
+- Select Provider.
+- Amount.
+- Transaction ID.
+- Payment Date.
+- Optional Screenshot.
+
+Generate a unique Payment Reference ID.
+
+Payment status:
+Pending Verification.
+
+Admin payment verification:
+- Customer Name.
+- Customer ID.
+- Loan ID.
+- Installment Number.
+- Amount.
+- Provider.
+- Transaction ID.
+- Screenshot.
+- Submission Date.
+
+Admin actions:
+- Verify.
+- Reject.
+- Request Correction.
+
+IMPORTANT:
+Entering a Transaction ID does not prove payment.
+
+Only authorized staff who verify the actual transaction may confirm it.
+
+After verification:
+- Update installment.
+- Update paid amount.
+- Update remaining balance.
+- Update financial ledger.
+- Generate receipt.
+- Notify customer.
+
+Prevent duplicate Transaction IDs and double payment crediting.
+
+Support partial payments.
+
+Do not claim direct bKash/Nagad/Rocket API integration unless an authorized merchant API is actually connected.
+
+==================================================
+13. CASH COLLECTION & COLLECTION OFFICERS
+==================================================
+
+Create a dedicated Collection Officer dashboard.
+
+Features:
+- Assigned Customers.
+- Assigned Loans.
+- Today's Collection.
+- Today's Due Customers.
+- Overdue Customers.
+- Customer Search.
+- Cash Collection.
+- Collection History.
+- Daily Report.
+- Receipt Generation.
+
+Cash payment workflow:
+1. Find customer.
+2. Select active loan.
+3. Enter amount.
+4. Confirm receipt of cash.
+5. Create unique transaction.
+6. Update ledger atomically.
+7. Generate receipt.
+8. Notify customer.
+
+Collection Officers cannot edit or delete confirmed transactions.
+
+==================================================
+14. NOTIFICATION & REMINDER SYSTEM
+==================================================
+
+Implement:
+- In-App Notifications.
+- Notification History.
+- Read / Unread.
+- Due Reminders.
+- Overdue Alerts.
+- Payment Confirmation.
+- KYC Updates.
+- Loan Application Updates.
+- Approval Notifications.
+- Disbursement Notifications.
+
+Default reminder schedule:
+- One day before due.
+- On due date.
+- One hour overdue.
+- Twenty-four hours overdue.
+
+Allow Super Admin to configure reminder schedules.
+
+Implement server-scheduled reminders using supported Firebase infrastructure.
+
+Use Firebase Cloud Messaging for supported push notification workflows.
+
+Provide browser notification permission requests.
+
+Implement in-app alarms and snooze controls.
+
+Do not promise guaranteed background alarms on every mobile device.
+
+==================================================
+15. CUSTOMER PROFILE & FINANCIAL HISTORY
+==================================================
+
+Create a comprehensive customer profile.
+
+Sections:
+- Personal Information.
+- KYC.
+- Documents.
+- Verification Status.
+- Loan Applications.
+- Active Loans.
+- Completed Loans.
+- Payment History.
+- Outstanding Balance.
+- Installment Schedule.
+- Receipts.
+- Notifications.
+- Support Tickets.
+
+Customers must only see their own private records.
+
+==================================================
+16. COMPANY ACCOUNTING & FINANCIAL LEDGER
+==================================================
+
+Build a complete financial accounting module.
+
+Income categories:
+- Principal Recovery.
+- Interest Income.
+- Service Charges.
+- Other Income.
+
+Expense categories:
+- Employee Salaries.
+- Office Rent.
+- Transportation.
+- Utilities.
+- Administration.
+- Other Expenses.
+
+Dashboard:
+- Total Cash Received.
+- Total Loan Disbursed.
+- Outstanding Principal.
+- Interest Income.
+- Expenses.
+- Cash in Hand.
+- Bank Balance.
+- Mobile Wallet Balance.
+- Net Financial Position.
+
+Accounting requirements:
+- Double-entry accounting or equivalent auditable ledger.
+- Every transaction has a unique reference.
+- Financial records must be immutable after confirmation.
+- Reversals must be separate entries.
+- Loan disbursement is not an ordinary operating expense.
+- Principal repayment and interest income must be separated.
+- Every balance must be derived from verified ledger entries.
+
+Support date-based reporting and exports.
+
+==================================================
+17. EMPLOYEE & BRANCH MANAGEMENT
+==================================================
+
+Create employee management.
+
+Employee fields:
+- Name.
+- Employee ID.
+- Mobile Number.
+- Designation.
+- Address.
+- Joining Date.
+- Branch.
+- Account Status.
+
+Branch management:
+- Branch Name.
+- Branch Code.
+- Address.
+- Branch Manager.
+- Employees.
+- Collection Officers.
+- Assigned Customers.
+- Branch Financial Reports.
+
+Support multiple branches and branch-specific permissions.
+
+==================================================
+18. REPORTS & ANALYTICS
+==================================================
+
+Create professional financial reports.
+
+Required:
+1. Daily Collection.
+2. Weekly Collection.
+3. Monthly Collection.
+4. Customer Registration.
+5. KYC Verification.
+6. Loan Applications.
+7. Loan Approvals.
+8. Loan Disbursement.
+9. Active Loans.
+10. Completed Loans.
+11. Outstanding Loans.
+12. Overdue Installments.
+13. Employee Collection.
+14. Branch Performance.
+15. Income.
+16. Expenses.
+17. Cash Flow.
+18. Payment Verification.
+
+Export:
+- PDF.
+- Excel.
+- CSV.
+- Print.
+
+Use professional organization-branded report templates.
+
+All reports must use actual database records.
+
+==================================================
+19. RECEIPT & DOCUMENT GENERATION
+==================================================
+
+Automatically generate receipts for:
+- Loan Disbursement.
+- Installment Payment.
+- Cash Collection.
+- Partial Payment.
+- Loan Completion.
+
+Receipt fields:
+- Organization Logo.
+- Easy Cash Wallet Branding.
+- Organization Name.
+- Office Address.
+- Contact Number.
+- Receipt Number.
+- Customer Name.
+- Customer ID.
+- Loan ID.
+- Amount.
+- Previous Balance.
+- Remaining Balance.
+- Payment Date.
+- Payment Method.
+- Collected By.
+- Signature Area.
+
+Printing:
+- A4.
+- 80mm thermal receipt.
+
+Generate loan agreements and No Dues Certificates.
+
+==================================================
+20. SUPPORT CENTER
+==================================================
+
+Customers can:
+- Submit Complaints.
+- Ask Questions.
+- Report Payment Issues.
+- Request Assistance.
+- Track Support Tickets.
+
+Admin can:
+- View Tickets.
+- Reply.
+- Assign.
+- Resolve.
+- Add Internal Notes.
+
+==================================================
+21. SUPER ADMIN PANEL
+==================================================
+
+Create a premium administrative control center.
+
+Sidebar:
+
+- Dashboard.
+- All Customers.
+- KYC Management.
+- Loan Applications.
+- Active Loans.
+- Loan Disbursement.
+- Installment Management.
+- Payment Verification.
+- Cash Collection.
+- Collection Officers.
+- Employees.
+- Branch Management.
+- Payment Settings.
+- Income & Expenses.
+- Financial Ledger.
+- Reports.
+- Notifications.
+- Support Tickets.
+- Audit Logs.
+- Application Settings.
+
+Include:
+- Collapsible desktop sidebar.
+- Mobile navigation.
+- Global search.
+- Advanced filtering.
+- Pagination.
+- Sorting.
+- Confirmation dialogs.
+- Export actions.
+
+==================================================
+22. FIRESTORE DATABASE ARCHITECTURE
+==================================================
+
+Design a properly structured Firestore database.
+
+Required logical collections:
+
+- users
+- roles
+- permissions
+- customer_profiles
+- customer_addresses
+- kyc_submissions
+- kyc_documents
+- face_verification_videos
+- guarantors
+- guarantor_documents
+- loan_products
+- loan_applications
+- loan_documents
+- loan_approvals
+- loan_agreements
+- loans
+- loan_disbursements
+- repayment_schedules
+- installments
+- payments
+- payment_verifications
+- payment_methods
+- collection_records
+- employees
+- branches
+- employee_assignments
+- income_records
+- expense_records
+- financial_accounts
+- ledger_entries
+- notifications
+- notification_preferences
+- support_tickets
+- audit_logs
+- system_settings
+
+Requirements:
+- Consistent document IDs.
+- Proper relationships.
+- Appropriate indexes.
+- Referential integrity checks.
+- Atomic financial transactions.
+- Server-side validation.
+- No browser localStorage as the primary database.
+- No permanent fake or hardcoded customer data.
+
+Use Firestore transactions or equivalent trusted backend operations for critical financial changes.
+
+==================================================
+23. SECURITY & PRIVACY
+==================================================
+
+Security is a top priority.
+
+Implement:
+- Firebase Authentication.
+- Strict Firestore Security Rules.
+- Strict Storage Security Rules.
+- Server-side role verification.
+- Admin permission checks.
+- Private document storage.
+- Secure upload validation.
+- File size restrictions.
+- Input validation.
+- Rate limiting where appropriate.
+- Session protection.
+- Audit logging.
+- Protection against unauthorized access.
+- Protection against duplicate payment submissions.
+- Sensitive-data access restrictions.
+
+Never:
+- Store plain-text passwords.
+- Expose private NID documents.
+- Expose service account keys.
+- Trust frontend role values.
+- Allow customers to approve payments.
+- Allow ordinary employees to delete financial transactions.
+- Allow unauthorized balance modification.
+
+Write and test security rules alongside every new module.
+
+Use Firebase Emulator Suite where available to test critical authorization rules.
+
+==================================================
+24. PREMIUM DIGITAL UI & ANIMATIONS
+==================================================
+
+This section is extremely important.
+
+Do not produce a basic template.
+
+Design a visually outstanding financial web application.
+
+Create:
+
+A. Landing Page
+- Premium hero section.
+- Organization branding.
+- Login and Register.
+- Product introduction.
+- Financial feature highlights.
+- Security information.
+- Responsive footer.
+
+B. Authentication
+- Animated login panel.
+- Beautiful form fields.
+- Password visibility toggle.
+- Validation feedback.
+- Smooth page transitions.
+
+C. Customer Dashboard
+- Financial balance cards.
+- Active loan information.
+- Installment progress.
+- Next payment reminder.
+- Transaction history.
+- Interactive charts.
+
+D. Admin Dashboard
+- Advanced financial analytics.
+- Animated KPI cards.
+- Interactive charts.
+- Customer activity.
+- Recent transactions.
+- Pending approvals.
+
+E. Mobile Experience
+- Bottom navigation.
+- Compact financial cards.
+- Mobile-friendly tables.
+- Responsive charts.
+- Touch-friendly controls.
+- Smooth scrolling.
+
+Use subtle animations, not excessive distracting effects.
+
+Ensure accessibility and good performance.
+
+==================================================
+25. PWA & MOBILE WEB EXPERIENCE
+==================================================
+
+Make Easy Cash Wallet installable as a Progressive Web App.
+
+Implement:
+- Web App Manifest.
+- App Icons.
+- Theme Color.
+- Install Prompt.
+- Responsive layouts.
+- Service Worker where appropriate.
+- Offline fallback page.
+- Safe caching of public assets.
+
+Do not cache sensitive financial data or private documents in public browser caches.
+
+==================================================
+26. GITHUB INTEGRATION
+==================================================
+
+I do not have a premium Google AI Studio plan.
+
+Therefore, prepare the application for GitHub-based development and deployment.
+
+IMPORTANT:
+
+Use Google AI Studio's native GitHub integration.
+
+When the application is ready:
+- Connect to my GitHub account.
+- Create a new repository named easy-cash-wallet.
+- Push the complete source code.
+- Include all required application files.
+- Include Firebase configuration files.
+- Include Firestore Security Rules.
+- Include Storage Security Rules.
+- Include required indexes.
+- Include Cloud Functions source.
+- Include build configuration.
+- Include deployment configuration.
+- Include documentation.
+
+Never commit:
+- .env files containing secrets.
+- Firebase service account keys.
+- Private credentials.
+- Passwords.
+- Sensitive customer information.
+
+Create a README.md with setup and deployment instructions.
+
+The repository must be complete and deployable.
+
+==================================================
+27. VERCEL DEPLOYMENT
+==================================================
+
+The final production hosting platform must be Vercel.
+
+Prepare the application for direct GitHub-to-Vercel deployment.
+
+Requirements:
+- Compatible production build.
+- Correct build command.
+- Correct output directory.
+- Correct routing configuration.
+- SPA fallback where applicable.
+- No development-only dependencies in production.
+- No localhost API URLs.
+- No hardcoded development endpoints.
+- No missing runtime configuration.
+- No dependency on Google AI Studio's preview environment.
+
+Create all required Vercel configuration files automatically.
+
+Ensure Firebase continues working after deployment to a Vercel domain.
+
+Do not depend on AI Studio's private development runtime for production features.
+
+Do not require me to edit source code after deployment.
+
+If a one-time Vercel authorization, repository import, or environment-variable configuration is required, prepare everything and provide the exact minimal action.
+
+Do not pretend a Vercel deployment has succeeded unless a real deployment has been completed and verified.
+
+==================================================
+28. ENVIRONMENT & CONFIGURATION SIMPLIFICATION
+==================================================
+
+My goal is to avoid manually editing code or configuring API keys after exporting the project.
+
+Therefore:
+
+- Generate the complete Firebase configuration automatically.
+- Use the official Firebase integration whenever available.
+- Keep public Firebase configuration separate from private secrets.
+- Generate required configuration files.
+- Avoid unnecessary third-party API dependencies.
+- Avoid unnecessary environment variables.
+- Never ask me to copy random code into source files.
+- Never leave missing configuration placeholders in production code.
+- Never depend on .env.example as if it were an actual configured environment.
+
+If Vercel needs runtime variables, generate the exact variable list and configure them through supported integration capabilities wherever possible.
+
+Do not expose secrets in GitHub.
+
+==================================================
+29. AUTOMATED TESTING & ERROR PREVENTION
+==================================================
+
+Do not stop after generating the interface.
+
+You must continuously inspect, test, debug and improve the application.
+
+Testing requirements:
+
+1. First user becomes Super Admin.
+2. Second user becomes Customer.
+3. Customer can register and log in.
+4. KYC submission works.
+5. Document uploads work.
+6. Video recording works on supported browsers.
+7. Admin can approve KYC.
+8. Customer can submit loan applications.
+9. Admin can approve or reject applications.
+10. Disbursement updates the correct loan.
+11. Repayment schedules calculate correctly.
+12. Customer can submit payment information.
+13. Admin can verify payment.
+14. Installment balances update correctly.
+15. Duplicate payments are prevented.
+16. Partial payments work.
+17. Cash collection works.
+18. Receipts generate correctly.
+19. Reports display correct totals.
+20. Notifications work where configured.
+21. Customers cannot access other customers' data.
+22. Employees cannot access unauthorized financial operations.
+23. Admin cannot replace Super Admin.
+24. Mobile layouts work correctly.
+25. All application routes work.
+26. Production build succeeds.
+27. Firebase Security Rules are tested.
+28. GitHub deployment configuration is valid.
+29. Vercel production build works.
+30. No critical console errors remain.
+
+Run available:
+- TypeScript checks.
+- ESLint.
+- Production builds.
+- Unit tests.
+- Integration tests.
+- Security-rule tests.
+- Financial calculation tests.
+
+Fix errors before moving to the next stage.
+
+Do not hide errors with empty catch blocks.
+
+Do not disable security checks to make tests pass.
+
+Do not declare success when tests have not actually run.
+
+==================================================
+30. DEVELOPMENT EXECUTION STRATEGY
+==================================================
+
+Build this project in structured phases.
+
+PHASE 1:
+- Establish architecture.
+- Create project branding.
+- Build responsive design system.
+- Create Firebase integration.
+- Configure Authentication.
+- Configure Firestore.
+
+PHASE 2:
+- Build role system.
+- Implement first Super Admin initialization.
+- Build login and registration.
+- Implement protected routes.
+
+PHASE 3:
+- Build customer dashboard.
+- Build KYC workflow.
+- Implement secure document uploads.
+
+PHASE 4:
+- Build loan application system.
+- Build calculator.
+- Build approval workflow.
+
+PHASE 5:
+- Build disbursement.
+- Build installments.
+- Build payment verification.
+
+PHASE 6:
+- Build cash collection.
+- Build financial accounting.
+- Build ledger.
+
+PHASE 7:
+- Build employee and branch management.
+- Build notifications.
+- Build support center.
+
+PHASE 8:
+- Build reports.
+- Build receipt generation.
+- Build audit logs.
+
+PHASE 9:
+- Improve animations.
+- Improve responsive layouts.
+- Improve accessibility.
+- Optimize performance.
+
+PHASE 10:
+- Run complete tests.
+- Fix errors.
+- Prepare GitHub.
+- Prepare Vercel deployment.
+
+Do not skip essential phases.
+
+If the project becomes too large for one generation, continue implementing it in logical stages while preserving existing functionality and architecture.
+
+==================================================
+31. STRICT DEVELOPMENT RULES
+==================================================
+
+1. Build a real web application, not a visual prototype.
+2. Use Firebase as the persistent backend.
+3. Do not use mock data as production data.
+4. Do not create fake payment verification.
+5. Do not create fake loan approvals.
+6. Do not create non-functional buttons.
+7. Do not leave placeholder pages.
+8. Do not duplicate database logic.
+9. Do not use localStorage as the primary database.
+10. Do not expose private credentials.
+11. Do not weaken Firebase security rules.
+12. Do not delete working features when adding new features.
+13. Do not break previously completed modules.
+14. Do not introduce unnecessary external APIs.
+15. Do not hardcode business-specific payment numbers.
+16. Do not make financial calculations with floating-point arithmetic.
+17. Do not claim third-party integrations are active without verification.
+18. Do not claim that an error has been fixed without testing.
+19. Keep the project GitHub-ready at every stage.
+20. Keep the project Vercel-compatible at every stage.
+
+==================================================
+32. FINAL PROJECT ACCEPTANCE CRITERIA
+==================================================
+
+The final result must be:
+
+- Named Easy Cash Wallet.
+- Branded with ক্ষুদ্র প্রেরণা.
+- A complete responsive web application.
+- Firebase-connected.
+- Authentication-enabled.
+- Firestore-powered.
+- Storage-enabled.
+- Securely role-based.
+- Financially accurate.
+- Fully responsive.
+- Premium and animated.
+- Bangla and English supported.
+- PWA-ready.
+- GitHub-ready.
+- Vercel-ready.
+
+All major modules must work together using the same real backend.
+
+The final production website must not depend on Google AI Studio's preview environment.
+
+My preferred workflow:
+
+1. I provide the master prompt.
+2. Google AI Studio builds the application.
+3. Google AI Studio asks me to authorize Firebase integration when necessary.
+4. It configures Firebase automatically where supported.
+5. It builds and tests the entire application.
+6. It connects the project to GitHub using native integration.
+7. It prepares the project for Vercel.
+8. I authorize the GitHub and Vercel connections where required.
+9. The website goes live.
+10. I should not need to manually edit application source code.
+
+FINAL INSTRUCTION:
+
+Start building Easy Cash Wallet now.
+
+First establish the complete project architecture and premium visual identity.
+
+Then implement the real Firebase backend and all essential workflows.
+
+Work carefully, verify every module, fix errors, preserve existing working code, and prioritize security, financial accuracy, reliability, and professional design.
+
+Never sacrifice functionality for visual appearance.
+
+Never sacrifice security for convenience.
+
+The final result must look and operate like a premium, professionally engineered fintech web application.

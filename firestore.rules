@@ -1,0 +1,839 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function hasBootstrap() {
+      return exists(/databases/$(database)/documents/system_settings/bootstrap);
+    }
+
+    function isSuperAdmin() {
+      return isVerifiedEmail()
+        && hasBootstrap()
+        && get(/databases/$(database)/documents/system_settings/bootstrap).data.superAdminUid == request.auth.uid;
+    }
+
+    function hasRoleDoc() {
+      return exists(/databases/$(database)/documents/roles/$(request.auth.uid));
+    }
+
+    function currentRole() {
+      return get(/databases/$(database)/documents/roles/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isSuperAdmin() || (isVerifiedEmail() && hasRoleDoc() && currentRole() == 'admin');
+    }
+
+    function isCollector() {
+      return isAdmin() || (isVerifiedEmail() && hasRoleDoc() && currentRole() == 'collection_officer');
+    }
+
+    function isStaff() {
+      return isAdmin() || (isVerifiedEmail() && hasRoleDoc() && currentRole() in ['employee', 'collection_officer']);
+    }
+
+    function isOwner(uid) {
+      return isVerifiedEmail() && request.auth.uid == uid;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'role', 'status', 'kycStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullName', 'mobile', 'email', 'role', 'status', 'branchId', 'kycStatus', 'customerCode', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('mobile' in data) || (data.mobile is string && data.mobile.size() <= 20))
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && (!('customerCode' in data) || (data.customerCode is string && data.customerCode.size() <= 40))
+        && data.role in ['super_admin', 'admin', 'employee', 'collection_officer', 'customer']
+        && data.status in ['active', 'suspended', 'pending']
+        && data.kycStatus in ['not_started', 'incomplete', 'pending', 'under_review', 'approved', 'rejected', 'resubmission_required']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRoleRecord(data) {
+      return data.keys().hasAll(['uid', 'role', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'role', 'branchId', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.role in ['super_admin', 'admin', 'employee', 'collection_officer', 'customer']
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomerProfile(data) {
+      return data.keys().hasAll(['uid', 'customerCode', 'fullLegalName', 'mobile', 'nidNumber', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'customerCode', 'fullLegalName', 'fatherName', 'motherName', 'dateOfBirth',
+          'gender', 'mobile', 'altMobile', 'email', 'occupation', 'monthlyIncomePaisa',
+          'maritalStatus', 'division', 'district', 'upazila', 'unionWard', 'villageArea',
+          'postalCode', 'presentAddress', 'permanentAddress', 'nidNumber', 'assignedOfficerUid',
+          'branchId', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.customerCode is string && data.customerCode.size() >= 4 && data.customerCode.size() <= 40
+        && data.fullLegalName is string && data.fullLegalName.size() >= 2 && data.fullLegalName.size() <= 120
+        && data.mobile is string && data.mobile.size() >= 11 && data.mobile.size() <= 20
+        && data.nidNumber is string && data.nidNumber.size() >= 10 && data.nidNumber.size() <= 20
+        && (!('fatherName' in data) || (data.fatherName is string && data.fatherName.size() <= 120))
+        && (!('motherName' in data) || (data.motherName is string && data.motherName.size() <= 120))
+        && (!('dateOfBirth' in data) || (data.dateOfBirth is string && data.dateOfBirth.size() <= 20))
+        && (!('gender' in data) || (data.gender in ['male', 'female', 'other']))
+        && (!('altMobile' in data) || (data.altMobile is string && data.altMobile.size() <= 20))
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && (!('occupation' in data) || (data.occupation is string && data.occupation.size() <= 100))
+        && (!('monthlyIncomePaisa' in data) || (data.monthlyIncomePaisa is int && data.monthlyIncomePaisa >= 0))
+        && (!('maritalStatus' in data) || (data.maritalStatus in ['single', 'married', 'divorced', 'widowed']))
+        && (!('division' in data) || (data.division is string && data.division.size() <= 60))
+        && (!('district' in data) || (data.district is string && data.district.size() <= 60))
+        && (!('upazila' in data) || (data.upazila is string && data.upazila.size() <= 80))
+        && (!('unionWard' in data) || (data.unionWard is string && data.unionWard.size() <= 80))
+        && (!('villageArea' in data) || (data.villageArea is string && data.villageArea.size() <= 120))
+        && (!('postalCode' in data) || (data.postalCode is string && data.postalCode.size() <= 12))
+        && (!('presentAddress' in data) || (data.presentAddress is string && data.presentAddress.size() <= 300))
+        && (!('permanentAddress' in data) || (data.permanentAddress is string && data.permanentAddress.size() <= 300))
+        && (!('assignedOfficerUid' in data) || (data.assignedOfficerUid is string && data.assignedOfficerUid.size() <= 128))
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidKycSubmission(data) {
+      return data.keys().hasAll(['uid', 'customerName', 'nidNumber', 'nidFrontUrl', 'nidBackUrl', 'faceVideoUrl', 'status', 'submittedAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'customerName', 'nidNumber', 'nidFrontUrl', 'nidBackUrl', 'faceVideoUrl',
+          'status', 'rejectionReason', 'internalNotes', 'reviewedBy', 'submittedAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.nidNumber is string && data.nidNumber.size() >= 10 && data.nidNumber.size() <= 20
+        && data.nidFrontUrl is string && data.nidFrontUrl.size() >= 5 && data.nidFrontUrl.size() <= 1024
+        && data.nidBackUrl is string && data.nidBackUrl.size() >= 5 && data.nidBackUrl.size() <= 1024
+        && data.faceVideoUrl is string && data.faceVideoUrl.size() >= 5 && data.faceVideoUrl.size() <= 1024
+        && data.status in ['not_started', 'incomplete', 'pending', 'under_review', 'approved', 'rejected', 'resubmission_required']
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500))
+        && (!('internalNotes' in data) || (data.internalNotes is string && data.internalNotes.size() <= 1000))
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 128))
+        && data.submittedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoanProduct(data) {
+      return data.keys().hasAll(['id', 'nameBn', 'nameEn', 'category', 'annualRateBps', 'calculationMethod', 'active', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'nameBn', 'nameEn', 'category', 'annualRateBps', 'calculationMethod', 'minAmountPaisa', 'maxAmountPaisa', 'serviceChargePaisa', 'active', 'updatedAt'])
+        && isValidId(data.id)
+        && data.nameBn is string && data.nameBn.size() >= 2 && data.nameBn.size() <= 100
+        && data.nameEn is string && data.nameEn.size() >= 2 && data.nameEn.size() <= 100
+        && data.category in ['personal', 'business', 'emergency', 'household', 'other']
+        && data.annualRateBps is int && data.annualRateBps >= 0 && data.annualRateBps <= 10000
+        && data.calculationMethod in ['flat', 'reducing']
+        && (!('minAmountPaisa' in data) || (data.minAmountPaisa is int && data.minAmountPaisa >= 0))
+        && (!('maxAmountPaisa' in data) || (data.maxAmountPaisa is int && data.maxAmountPaisa >= 0))
+        && (!('serviceChargePaisa' in data) || (data.serviceChargePaisa is int && data.serviceChargePaisa >= 0))
+        && data.active is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoanApplication(data) {
+      return data.keys().hasAll([
+          'applicationId', 'customerUid', 'customerName', 'category', 'requestedAmountPaisa',
+          'frequency', 'durationCount', 'guarantorName', 'guarantorConsent', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'applicationId', 'customerUid', 'customerName', 'category', 'purpose',
+          'requestedAmountPaisa', 'approvedAmountPaisa', 'annualRateBps', 'calculationMethod',
+          'frequency', 'durationCount', 'preferredFirstDate', 'monthlyIncomePaisa',
+          'monthlyExpensesPaisa', 'existingLoanDetails', 'employmentOrBusinessInfo',
+          'guarantorName', 'guarantorMobile', 'guarantorNid', 'guarantorRelationship',
+          'guarantorAddress', 'guarantorOccupation', 'guarantorIncomePaisa', 'guarantorConsent',
+          'documentUrls', 'status', 'customerConsentForModifiedAmount', 'adminNotes',
+          'rejectionReason', 'branchId', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.applicationId)
+        && isValidId(data.customerUid)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.category in ['personal', 'business', 'emergency', 'household', 'other']
+        && (!('purpose' in data) || (data.purpose is string && data.purpose.size() <= 300))
+        && data.requestedAmountPaisa is int && data.requestedAmountPaisa > 0
+        && (!('approvedAmountPaisa' in data) || (data.approvedAmountPaisa is int && data.approvedAmountPaisa > 0))
+        && (!('annualRateBps' in data) || (data.annualRateBps is int && data.annualRateBps >= 0 && data.annualRateBps <= 10000))
+        && (!('calculationMethod' in data) || (data.calculationMethod in ['flat', 'reducing']))
+        && data.frequency in ['daily', 'weekly', 'biweekly', 'monthly']
+        && data.durationCount is int && data.durationCount >= 1 && data.durationCount <= 365
+        && (!('preferredFirstDate' in data) || (data.preferredFirstDate is string && data.preferredFirstDate.size() <= 20))
+        && (!('monthlyIncomePaisa' in data) || (data.monthlyIncomePaisa is int && data.monthlyIncomePaisa >= 0))
+        && (!('monthlyExpensesPaisa' in data) || (data.monthlyExpensesPaisa is int && data.monthlyExpensesPaisa >= 0))
+        && (!('existingLoanDetails' in data) || (data.existingLoanDetails is string && data.existingLoanDetails.size() <= 400))
+        && (!('employmentOrBusinessInfo' in data) || (data.employmentOrBusinessInfo is string && data.employmentOrBusinessInfo.size() <= 400))
+        && data.guarantorName is string && data.guarantorName.size() >= 2 && data.guarantorName.size() <= 120
+        && (!('guarantorMobile' in data) || (data.guarantorMobile is string && data.guarantorMobile.size() <= 20))
+        && (!('guarantorNid' in data) || (data.guarantorNid is string && data.guarantorNid.size() <= 20))
+        && (!('guarantorRelationship' in data) || (data.guarantorRelationship is string && data.guarantorRelationship.size() <= 60))
+        && (!('guarantorAddress' in data) || (data.guarantorAddress is string && data.guarantorAddress.size() <= 300))
+        && (!('guarantorOccupation' in data) || (data.guarantorOccupation is string && data.guarantorOccupation.size() <= 100))
+        && (!('guarantorIncomePaisa' in data) || (data.guarantorIncomePaisa is int && data.guarantorIncomePaisa >= 0))
+        && data.guarantorConsent is bool
+        && (!('documentUrls' in data) || (data.documentUrls is map && data.documentUrls.size() <= 20))
+        && data.status in ['draft', 'submitted', 'pending', 'under_review', 'documents_required', 'approved', 'rejected', 'cancelled', 'disbursement_pending', 'disbursed']
+        && (!('customerConsentForModifiedAmount' in data) || (data.customerConsentForModifiedAmount is bool))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 1000))
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 500))
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoan(data) {
+      return data.keys().hasAll([
+          'loanId', 'applicationId', 'customerUid', 'customerName', 'principalPaisa',
+          'interestPaisa', 'totalRepaymentPaisa', 'paidTotalPaisa', 'remainingPaisa',
+          'status', 'disbursedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'loanId', 'applicationId', 'customerUid', 'customerName', 'category',
+          'principalPaisa', 'interestPaisa', 'serviceChargePaisa', 'totalRepaymentPaisa',
+          'paidPrincipalPaisa', 'paidInterestPaisa', 'paidTotalPaisa', 'remainingPaisa',
+          'installmentCount', 'completedInstallments', 'frequency', 'annualRateBps',
+          'calculationMethod', 'disbursementMethod', 'disbursedByUid', 'assignedOfficerUid',
+          'branchId', 'status', 'disbursedAt', 'updatedAt'
+        ])
+        && isValidId(data.loanId)
+        && isValidId(data.customerUid)
+        && data.applicationId is string && data.applicationId.size() >= 6 && data.applicationId.size() <= 40
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.principalPaisa is int && data.principalPaisa > 0
+        && data.interestPaisa is int && data.interestPaisa >= 0
+        && (!('serviceChargePaisa' in data) || (data.serviceChargePaisa is int && data.serviceChargePaisa >= 0))
+        && data.totalRepaymentPaisa is int && data.totalRepaymentPaisa >= data.principalPaisa
+        && (!('paidPrincipalPaisa' in data) || (data.paidPrincipalPaisa is int && data.paidPrincipalPaisa >= 0))
+        && (!('paidInterestPaisa' in data) || (data.paidInterestPaisa is int && data.paidInterestPaisa >= 0))
+        && data.paidTotalPaisa is int && data.paidTotalPaisa >= 0
+        && data.remainingPaisa is int && data.remainingPaisa >= 0
+        && (!('installmentCount' in data) || (data.installmentCount is int && data.installmentCount >= 1))
+        && (!('completedInstallments' in data) || (data.completedInstallments is int && data.completedInstallments >= 0))
+        && (!('frequency' in data) || (data.frequency in ['daily', 'weekly', 'biweekly', 'monthly']))
+        && (!('annualRateBps' in data) || (data.annualRateBps is int && data.annualRateBps >= 0))
+        && (!('calculationMethod' in data) || (data.calculationMethod in ['flat', 'reducing']))
+        && (!('disbursementMethod' in data) || (data.disbursementMethod in ['cash', 'bank_transfer', 'mobile_wallet']))
+        && (!('disbursedByUid' in data) || (data.disbursedByUid is string && data.disbursedByUid.size() <= 128))
+        && (!('assignedOfficerUid' in data) || (data.assignedOfficerUid is string && data.assignedOfficerUid.size() <= 128))
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && data.status in ['active', 'completed', 'defaulted']
+        && data.disbursedAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInstallment(data) {
+      return data.keys().hasAll(['id', 'loanId', 'customerUid', 'installmentNumber', 'dueDate', 'duePaisa', 'paidPaisa', 'remainingPaisa', 'status', 'updatedAt'])
+        && data.keys().hasOnly([
+          'id', 'loanId', 'customerUid', 'installmentNumber', 'dueDate', 'duePaisa',
+          'principalPortionPaisa', 'interestPortionPaisa', 'paidPaisa', 'remainingPaisa',
+          'status', 'paymentMethod', 'rescheduleReason', 'paidAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.customerUid)
+        && data.loanId is string && data.loanId.size() >= 6 && data.loanId.size() <= 40
+        && data.installmentNumber is int && data.installmentNumber >= 1
+        && data.dueDate is string && data.dueDate.size() >= 8 && data.dueDate.size() <= 20
+        && data.duePaisa is int && data.duePaisa > 0
+        && (!('principalPortionPaisa' in data) || (data.principalPortionPaisa is int && data.principalPortionPaisa >= 0))
+        && (!('interestPortionPaisa' in data) || (data.interestPortionPaisa is int && data.interestPortionPaisa >= 0))
+        && data.paidPaisa is int && data.paidPaisa >= 0
+        && data.remainingPaisa is int && data.remainingPaisa >= 0
+        && data.status in ['upcoming', 'due_today', 'partially_paid', 'paid', 'overdue', 'rescheduled', 'waived']
+        && (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 40))
+        && (!('rescheduleReason' in data) || (data.rescheduleReason is string && data.rescheduleReason.size() <= 300))
+        && (!('paidAt' in data) || (data.paidAt is string && data.paidAt.size() <= 40))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayment(data) {
+      return data.keys().hasAll(['paymentRefId', 'loanId', 'customerUid', 'customerName', 'provider', 'amountPaisa', 'transactionId', 'paymentDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'paymentRefId', 'loanId', 'installmentId', 'installmentNumber', 'customerUid',
+          'customerName', 'provider', 'amountPaisa', 'transactionId', 'paymentDate',
+          'screenshotUrl', 'status', 'rejectionReason', 'collectedByUid', 'verifiedByUid',
+          'receiptNumber', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.paymentRefId)
+        && isValidId(data.customerUid)
+        && data.loanId is string && data.loanId.size() >= 6 && data.loanId.size() <= 40
+        && (!('installmentId' in data) || (data.installmentId is string && data.installmentId.size() <= 80))
+        && (!('installmentNumber' in data) || (data.installmentNumber is int && data.installmentNumber >= 1))
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.provider in ['bkash', 'nagad', 'rocket', 'cash', 'bank_transfer']
+        && data.amountPaisa is int && data.amountPaisa > 0
+        && data.transactionId is string && data.transactionId.size() >= 3 && data.transactionId.size() <= 80
+        && data.paymentDate is string && data.paymentDate.size() >= 8 && data.paymentDate.size() <= 30
+        && (!('screenshotUrl' in data) || (data.screenshotUrl is string && data.screenshotUrl.size() <= 1024))
+        && data.status in ['pending_verification', 'verified', 'rejected', 'correction_requested']
+        && (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 400))
+        && (!('collectedByUid' in data) || (data.collectedByUid is string && data.collectedByUid.size() <= 128))
+        && (!('verifiedByUid' in data) || (data.verifiedByUid is string && data.verifiedByUid.size() <= 128))
+        && (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() <= 60))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFinancialAccount(data) {
+      return data.keys().hasAll(['accountId', 'name', 'type', 'balancePaisa', 'updatedAt'])
+        && data.keys().hasOnly(['accountId', 'name', 'type', 'balancePaisa', 'updatedAt'])
+        && isValidId(data.accountId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.type in ['cash', 'bank', 'bkash', 'nagad', 'rocket']
+        && data.balancePaisa is int
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLedgerEntry(data) {
+      return data.keys().hasAll(['entryId', 'referenceId', 'entryType', 'debitAccount', 'creditAccount', 'amountPaisa', 'description', 'createdByUid', 'createdAt'])
+        && data.keys().hasOnly(['entryId', 'referenceId', 'entryType', 'debitAccount', 'creditAccount', 'amountPaisa', 'description', 'branchId', 'createdByUid', 'createdAt'])
+        && isValidId(data.entryId)
+        && data.referenceId is string && data.referenceId.size() >= 2 && data.referenceId.size() <= 80
+        && data.entryType in ['disbursement', 'principal_recovery', 'interest_income', 'service_charge', 'other_income', 'operating_expense', 'reversal']
+        && data.debitAccount is string && data.debitAccount.size() >= 2 && data.debitAccount.size() <= 60
+        && data.creditAccount is string && data.creditAccount.size() >= 2 && data.creditAccount.size() <= 60
+        && data.amountPaisa is int && data.amountPaisa > 0
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 300
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && isValidId(data.createdByUid)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidIncomeExpense(data) {
+      return data.keys().hasAll(['recordId', 'kind', 'category', 'accountId', 'amountPaisa', 'description', 'recordedByUid', 'dateISO', 'createdAt'])
+        && data.keys().hasOnly(['recordId', 'kind', 'category', 'accountId', 'amountPaisa', 'description', 'branchId', 'recordedByUid', 'dateISO', 'createdAt'])
+        && isValidId(data.recordId)
+        && data.kind in ['income', 'expense']
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && isValidId(data.accountId)
+        && data.amountPaisa is int && data.amountPaisa > 0
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 300
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && isValidId(data.recordedByUid)
+        && data.dateISO is string && data.dateISO.size() >= 8 && data.dateISO.size() <= 20
+        && data.createdAt is timestamp;
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['branchId', 'branchCode', 'name', 'address', 'active', 'createdAt'])
+        && data.keys().hasOnly(['branchId', 'branchCode', 'name', 'address', 'managerUid', 'active', 'createdAt'])
+        && isValidId(data.branchId)
+        && data.branchCode is string && data.branchCode.size() >= 2 && data.branchCode.size() <= 24
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 300
+        && (!('managerUid' in data) || (data.managerUid is string && data.managerUid.size() <= 128))
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['employeeId', 'name', 'mobile', 'designation', 'role', 'joiningDate', 'status', 'createdAt'])
+        && data.keys().hasOnly(['employeeId', 'uid', 'name', 'mobile', 'email', 'designation', 'role', 'address', 'joiningDate', 'branchId', 'status', 'createdAt'])
+        && isValidId(data.employeeId)
+        && (!('uid' in data) || (data.uid is string && data.uid.size() <= 128))
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.mobile is string && data.mobile.size() >= 11 && data.mobile.size() <= 20
+        && (!('email' in data) || (data.email is string && data.email.size() <= 160))
+        && data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 80
+        && data.role in ['admin', 'employee', 'collection_officer']
+        && (!('address' in data) || (data.address is string && data.address.size() <= 300))
+        && data.joiningDate is string && data.joiningDate.size() >= 8 && data.joiningDate.size() <= 20
+        && (!('branchId' in data) || (data.branchId is string && data.branchId.size() <= 64))
+        && data.status in ['active', 'inactive']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientUid', 'title', 'body', 'category', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'recipientUid', 'title', 'body', 'category', 'read', 'snoozedUntil', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.recipientUid)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 160
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 600
+        && data.category in ['kyc', 'loan', 'payment', 'reminder', 'overdue', 'system']
+        && data.read is bool
+        && (!('snoozedUntil' in data) || (data.snoozedUntil is string && data.snoozedUntil.size() <= 40))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll(['ticketId', 'customerUid', 'customerName', 'category', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ticketId', 'customerUid', 'customerName', 'category', 'subject', 'message', 'status', 'assignedToUid', 'internalNotes', 'replies', 'createdAt', 'updatedAt'])
+        && isValidId(data.ticketId)
+        && isValidId(data.customerUid)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 120
+        && data.category in ['complaint', 'question', 'payment_issue', 'assistance']
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160
+        && data.message is string && data.message.size() >= 4 && data.message.size() <= 1500
+        && data.status in ['open', 'in_progress', 'resolved']
+        && (!('assignedToUid' in data) || (data.assignedToUid is string && data.assignedToUid.size() <= 128))
+        && (!('internalNotes' in data) || (data.internalNotes is string && data.internalNotes.size() <= 1000))
+        && (!('replies' in data) || (data.replies is list && data.replies.size() <= 50 && (data.replies.size() == 0 || data.replies[0] is map)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['logId', 'actorUid', 'actorRole', 'action', 'targetCollection', 'targetId', 'details', 'createdAt'])
+        && data.keys().hasOnly(['logId', 'actorUid', 'actorRole', 'action', 'targetCollection', 'targetId', 'details', 'createdAt'])
+        && isValidId(data.logId)
+        && isValidId(data.actorUid)
+        && data.actorRole is string && data.actorRole.size() >= 2 && data.actorRole.size() <= 40
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 100
+        && data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 60
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.details is string && data.details.size() >= 2 && data.details.size() <= 500
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    match /system_settings/bootstrap {
+      allow get: if isSignedIn();
+      allow list: if false;
+      allow create: if isVerifiedEmail()
+        && !hasBootstrap()
+        && incoming().keys().hasAll(['superAdminUid', 'superAdminEmail', 'locked', 'initializedAt'])
+        && incoming().keys().hasOnly(['superAdminUid', 'superAdminEmail', 'locked', 'initializedAt'])
+        && incoming().superAdminUid == request.auth.uid
+        && incoming().superAdminEmail is string && incoming().superAdminEmail.size() <= 160
+        && incoming().locked == true
+        && incoming().initializedAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /system_settings/public_config {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin()
+        && incoming().keys().hasAll(['updatedAt'])
+        && incoming().keys().hasOnly(['organizationNameBn', 'organizationNameEn', 'officeAddress', 'contactPhone', 'paymentProviders', 'reminderSchedule', 'updatedAt'])
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /system_settings/{settingId} {
+      allow get: if isStaff() && settingId != 'bootstrap' && settingId != 'public_config';
+      allow list: if isAdmin();
+      allow create, update: if isSuperAdmin()
+        && isValidId(settingId)
+        && settingId != 'bootstrap'
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isStaff());
+      allow list: if isStaff();
+      allow create: if isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin() && incoming().role in ['admin', 'employee', 'collection_officer', 'customer'])
+          || (
+            isOwner(userId)
+            && incoming().status == 'active'
+            && incoming().kycStatus == 'not_started'
+            && (
+              incoming().role == 'customer'
+              || (
+                incoming().role == 'super_admin'
+                && !hasBootstrap()
+                && getAfter(/databases/$(database)/documents/system_settings/bootstrap).data.superAdminUid == request.auth.uid
+              )
+            )
+          )
+        );
+      allow update: if isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin()
+            && (userId == request.auth.uid ? incoming().role == 'super_admin' : incoming().role != 'super_admin')
+            && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'branchId', 'kycStatus', 'fullName', 'mobile', 'updatedAt']))
+          || (isAdmin()
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'branchId', 'kycStatus', 'fullName', 'mobile', 'updatedAt']))
+          || (isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().kycStatus in ['not_started', 'incomplete', 'pending']
+            && existing().kycStatus != 'approved'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'mobile', 'kycStatus', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /roles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isValidRoleRecord(incoming())
+        && incoming().uid == userId
+        && incoming().updatedAt == request.time
+        && (
+          (isSuperAdmin() && incoming().role in ['admin', 'employee', 'collection_officer', 'customer'])
+          || (
+            isOwner(userId)
+            && (
+              incoming().role == 'customer'
+              || (
+                incoming().role == 'super_admin'
+                && !hasBootstrap()
+                && getAfter(/databases/$(database)/documents/system_settings/bootstrap).data.superAdminUid == request.auth.uid
+              )
+            )
+          )
+        );
+      allow update: if isValidId(userId)
+        && isSuperAdmin()
+        && isValidRoleRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (userId == request.auth.uid ? incoming().role == 'super_admin' : incoming().role != 'super_admin')
+        && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'branchId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /customer_profiles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isStaff());
+      allow list: if isStaff();
+      allow create: if isValidId(userId)
+        && isValidCustomerProfile(incoming())
+        && incoming().uid == userId
+        && incoming().updatedAt == request.time
+        && (isOwner(userId) || isAdmin());
+      allow update: if isValidId(userId)
+        && isValidCustomerProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().customerCode == existing().customerCode
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullLegalName', 'fatherName', 'motherName', 'dateOfBirth', 'gender',
+            'mobile', 'altMobile', 'email', 'occupation', 'monthlyIncomePaisa',
+            'maritalStatus', 'division', 'district', 'upazila', 'unionWard',
+            'villageArea', 'postalCode', 'presentAddress', 'permanentAddress',
+            'nidNumber', 'updatedAt'
+          ]))
+        );
+      allow delete: if false;
+    }
+
+    match /kyc_submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && (isOwner(existing().uid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().uid == request.auth.uid);
+      allow create: if isValidId(submissionId)
+        && isValidKycSubmission(incoming())
+        && isOwner(incoming().uid)
+        && incoming().status == 'pending'
+        && incoming().submittedAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(submissionId)
+        && isValidKycSubmission(incoming())
+        && incoming().uid == existing().uid
+        && incoming().submittedAt == existing().submittedAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'internalNotes', 'reviewedBy', 'updatedAt']))
+          || (isOwner(existing().uid)
+            && existing().status in ['not_started', 'incomplete', 'rejected', 'resubmission_required']
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'nidNumber', 'nidFrontUrl', 'nidBackUrl', 'faceVideoUrl', 'status', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /loan_products/{productId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(productId)
+        && isAdmin()
+        && isValidLoanProduct(incoming())
+        && incoming().id == productId
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /loan_applications/{applicationId} {
+      allow get: if isValidId(applicationId) && (isOwner(existing().customerUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(applicationId)
+        && isValidLoanApplication(incoming())
+        && incoming().applicationId == applicationId
+        && isOwner(incoming().customerUid)
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.kycStatus == 'approved'
+        && incoming().guarantorConsent == true
+        && incoming().status in ['draft', 'submitted', 'pending']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(applicationId)
+        && isValidLoanApplication(incoming())
+        && incoming().applicationId == existing().applicationId
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'disbursed'
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'approvedAmountPaisa', 'annualRateBps', 'calculationMethod',
+            'adminNotes', 'rejectionReason', 'branchId', 'updatedAt'
+          ]))
+          || (isOwner(existing().customerUid)
+            && existing().status in ['draft', 'submitted', 'pending', 'documents_required', 'approved']
+            && incoming().status in ['draft', 'submitted', 'pending', 'cancelled', 'disbursement_pending']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'purpose', 'documentUrls', 'status', 'customerConsentForModifiedAmount', 'updatedAt'
+            ]))
+        );
+      allow delete: if false;
+    }
+
+    match /loans/{loanId} {
+      allow get: if isValidId(loanId) && (isOwner(existing().customerUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(loanId)
+        && isAdmin()
+        && isValidLoan(incoming())
+        && incoming().loanId == loanId
+        && incoming().disbursedAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/loan_applications/$(incoming().applicationId));
+      allow update: if isValidId(loanId)
+        && isCollector()
+        && isValidLoan(incoming())
+        && incoming().loanId == existing().loanId
+        && incoming().applicationId == existing().applicationId
+        && incoming().customerUid == existing().customerUid
+        && incoming().principalPaisa == existing().principalPaisa
+        && incoming().disbursedAt == existing().disbursedAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'paidPrincipalPaisa', 'paidInterestPaisa', 'paidTotalPaisa',
+          'remainingPaisa', 'completedInstallments', 'status', 'assignedOfficerUid', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /installments/{installmentId} {
+      allow get: if isValidId(installmentId) && (isOwner(existing().customerUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(installmentId)
+        && isAdmin()
+        && isValidInstallment(incoming())
+        && incoming().id == installmentId
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(installmentId)
+        && isCollector()
+        && isValidInstallment(incoming())
+        && incoming().id == existing().id
+        && incoming().loanId == existing().loanId
+        && incoming().customerUid == existing().customerUid
+        && incoming().installmentNumber == existing().installmentNumber
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly(['paidPaisa', 'remainingPaisa', 'status', 'paymentMethod', 'paidAt', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    match /payment_tx_locks/{txKey} {
+      allow get: if isValidId(txKey) && isVerifiedEmail();
+      allow list: if isAdmin();
+      allow create: if isValidId(txKey)
+        && isVerifiedEmail()
+        && !exists(/databases/$(database)/documents/payment_tx_locks/$(txKey))
+        && incoming().keys().hasAll(['txKey', 'paymentRefId', 'customerUid', 'createdAt'])
+        && incoming().keys().hasOnly(['txKey', 'paymentRefId', 'customerUid', 'createdAt'])
+        && incoming().txKey == txKey
+        && (isOwner(incoming().customerUid) || isCollector())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && (isOwner(existing().customerUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(paymentId)
+        && isValidPayment(incoming())
+        && incoming().paymentRefId == paymentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isOwner(incoming().customerUid)
+            && incoming().provider in ['bkash', 'nagad', 'rocket']
+            && incoming().status == 'pending_verification')
+          || (isCollector()
+            && incoming().provider in ['cash', 'bank_transfer']
+            && incoming().status == 'verified'
+            && incoming().collectedByUid == request.auth.uid)
+        );
+      allow update: if isValidId(paymentId)
+        && isAdmin()
+        && isValidPayment(incoming())
+        && incoming().paymentRefId == existing().paymentRefId
+        && incoming().customerUid == existing().customerUid
+        && incoming().amountPaisa == existing().amountPaisa
+        && incoming().transactionId == existing().transactionId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status != 'verified'
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'rejectionReason', 'verifiedByUid', 'receiptNumber', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /financial_accounts/{accountId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(accountId)
+        && isCollector()
+        && isValidFinancialAccount(incoming())
+        && incoming().accountId == accountId
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /ledger_entries/{entryId} {
+      allow get, list: if isStaff();
+      allow create: if isValidId(entryId)
+        && isCollector()
+        && isValidLedgerEntry(incoming())
+        && incoming().entryId == entryId
+        && incoming().createdByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /income_records/{recordId} {
+      allow get, list: if isStaff();
+      allow create: if isValidId(recordId)
+        && isAdmin()
+        && isValidIncomeExpense(incoming())
+        && incoming().recordId == recordId
+        && incoming().kind == 'income'
+        && incoming().recordedByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /expense_records/{recordId} {
+      allow get, list: if isStaff();
+      allow create: if isValidId(recordId)
+        && isAdmin()
+        && isValidIncomeExpense(incoming())
+        && incoming().recordId == recordId
+        && incoming().kind == 'expense'
+        && incoming().recordedByUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /branches/{branchId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(branchId)
+        && isSuperAdmin()
+        && isValidBranch(incoming())
+        && incoming().branchId == branchId
+        && incoming().createdAt == request.time;
+      allow delete: if false;
+    }
+
+    match /employees/{employeeId} {
+      allow get, list: if isStaff();
+      allow create, update: if isValidId(employeeId)
+        && isSuperAdmin()
+        && isValidEmployee(incoming())
+        && incoming().employeeId == employeeId;
+      allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isOwner(existing().recipientUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().recipientUid == request.auth.uid);
+      allow create: if isValidId(notificationId)
+        && isCollector()
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == existing().id
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().createdAt == existing().createdAt
+        && (isOwner(existing().recipientUid) || isStaff())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read', 'snoozedUntil']);
+      allow delete: if false;
+    }
+
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isOwner(existing().customerUid) || isStaff());
+      allow list: if isStaff() || (isVerifiedEmail() && existing().customerUid == request.auth.uid);
+      allow create: if isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().ticketId == ticketId
+        && isOwner(incoming().customerUid)
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(ticketId)
+        && isValidSupportTicket(incoming())
+        && incoming().ticketId == existing().ticketId
+        && incoming().customerUid == existing().customerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isStaff() && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assignedToUid', 'internalNotes', 'replies', 'updatedAt']))
+          || (isOwner(existing().customerUid) && incoming().diff(existing()).affectedKeys().hasOnly(['replies', 'updatedAt']))
+        );
+      allow delete: if false;
+    }
+
+    match /audit_logs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(logId)
+        && isVerifiedEmail()
+        && isValidAuditLog(incoming())
+        && incoming().logId == logId
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

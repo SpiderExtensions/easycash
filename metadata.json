@@ -1,0 +1,11 @@
+{
+  "name": "Remix Easy Cash Wallet — ক্ষুদ্র প্রেরণা",
+  "description": "Complete digital microfinance, loan, installment, KYC, and accounting management web application by ক্ষুদ্র প্রেরণা.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,490 @@
+{
+  "entities": {
+    "BootstrapLock": {
+      "title": "BootstrapLock",
+      "description": "Immutable singleton lock guaranteeing the first registered user becomes permanent Super Admin.",
+      "type": "object",
+      "properties": {
+        "superAdminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "superAdminEmail": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "locked": { "type": "boolean" },
+        "initializedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["superAdminUid", "superAdminEmail", "locked", "initializedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core user account metadata and assigned role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 0, "maxLength": 20 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "employee", "collection_officer", "customer"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "kycStatus": { "type": "string", "enum": ["not_started", "incomplete", "pending", "under_review", "approved", "rejected", "resubmission_required"] },
+        "customerCode": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "status", "kycStatus", "createdAt", "updatedAt"]
+    },
+    "RoleRecord": {
+      "title": "RoleRecord",
+      "description": "Authoritative RBAC role record synced by Super Admin or initial bootstrap.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "employee", "collection_officer", "customer"] },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "updatedAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "PII-isolated customer demographic, address, and income profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerCode": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "fullLegalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "motherName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dateOfBirth": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "mobile": { "type": "string", "minLength": 11, "maxLength": 20 },
+        "altMobile": { "type": "string", "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "occupation": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "monthlyIncomePaisa": { "type": "integer" },
+        "maritalStatus": { "type": "string", "enum": ["single", "married", "divorced", "widowed"] },
+        "division": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "upazila": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "unionWard": { "type": "string", "maxLength": 80 },
+        "villageArea": { "type": "string", "maxLength": 120 },
+        "postalCode": { "type": "string", "maxLength": 12 },
+        "presentAddress": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "permanentAddress": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "nidNumber": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "assignedOfficerUid": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "customerCode", "fullLegalName", "mobile", "nidNumber", "updatedAt"]
+    },
+    "KycSubmission": {
+      "title": "KycSubmission",
+      "description": "KYC submission with NID images, 15s verification video reference, and manual admin review state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nidNumber": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "nidFrontUrl": { "type": "string", "minLength": 5, "maxLength": 1024 },
+        "nidBackUrl": { "type": "string", "minLength": 5, "maxLength": 1024 },
+        "faceVideoUrl": { "type": "string", "minLength": 5, "maxLength": 1024 },
+        "status": { "type": "string", "enum": ["not_started", "incomplete", "pending", "under_review", "approved", "rejected", "resubmission_required"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "internalNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "customerName", "nidNumber", "nidFrontUrl", "nidBackUrl", "faceVideoUrl", "status", "submittedAt", "updatedAt"]
+    },
+    "LoanProduct": {
+      "title": "LoanProduct",
+      "description": "Configurable loan category terms and illustrative rates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameBn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["personal", "business", "emergency", "household", "other"] },
+        "annualRateBps": { "type": "integer" },
+        "calculationMethod": { "type": "string", "enum": ["flat", "reducing"] },
+        "minAmountPaisa": { "type": "integer" },
+        "maxAmountPaisa": { "type": "integer" },
+        "serviceChargePaisa": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "nameBn", "nameEn", "category", "annualRateBps", "calculationMethod", "active", "updatedAt"]
+    },
+    "LoanApplication": {
+      "title": "LoanApplication",
+      "description": "Customer loan application with financial breakdown and guarantor consent.",
+      "type": "object",
+      "properties": {
+        "applicationId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["personal", "business", "emergency", "household", "other"] },
+        "purpose": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "requestedAmountPaisa": { "type": "integer" },
+        "approvedAmountPaisa": { "type": "integer" },
+        "annualRateBps": { "type": "integer" },
+        "calculationMethod": { "type": "string", "enum": ["flat", "reducing"] },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "biweekly", "monthly"] },
+        "durationCount": { "type": "integer" },
+        "preferredFirstDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "monthlyIncomePaisa": { "type": "integer" },
+        "monthlyExpensesPaisa": { "type": "integer" },
+        "existingLoanDetails": { "type": "string", "maxLength": 400 },
+        "employmentOrBusinessInfo": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "guarantorName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "guarantorMobile": { "type": "string", "minLength": 11, "maxLength": 20 },
+        "guarantorNid": { "type": "string", "minLength": 10, "maxLength": 20 },
+        "guarantorRelationship": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "guarantorAddress": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "guarantorOccupation": { "type": "string", "maxLength": 100 },
+        "guarantorIncomePaisa": { "type": "integer" },
+        "guarantorConsent": { "type": "boolean" },
+        "documentUrls": { "type": "object" },
+        "status": { "type": "string", "enum": ["draft", "submitted", "pending", "under_review", "documents_required", "approved", "rejected", "cancelled", "disbursement_pending", "disbursed"] },
+        "customerConsentForModifiedAmount": { "type": "boolean" },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicationId", "customerUid", "customerName", "category", "requestedAmountPaisa", "frequency", "durationCount", "guarantorName", "guarantorConsent", "status", "createdAt", "updatedAt"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Disbursed active or completed loan ledger summary.",
+      "type": "object",
+      "properties": {
+        "loanId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicationId": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["personal", "business", "emergency", "household", "other"] },
+        "principalPaisa": { "type": "integer" },
+        "interestPaisa": { "type": "integer" },
+        "serviceChargePaisa": { "type": "integer" },
+        "totalRepaymentPaisa": { "type": "integer" },
+        "paidPrincipalPaisa": { "type": "integer" },
+        "paidInterestPaisa": { "type": "integer" },
+        "paidTotalPaisa": { "type": "integer" },
+        "remainingPaisa": { "type": "integer" },
+        "installmentCount": { "type": "integer" },
+        "completedInstallments": { "type": "integer" },
+        "frequency": { "type": "string", "enum": ["daily", "weekly", "biweekly", "monthly"] },
+        "annualRateBps": { "type": "integer" },
+        "calculationMethod": { "type": "string", "enum": ["flat", "reducing"] },
+        "disbursementMethod": { "type": "string", "enum": ["cash", "bank_transfer", "mobile_wallet"] },
+        "disbursedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assignedOfficerUid": { "type": "string", "maxLength": 128 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "completed", "defaulted"] },
+        "disbursedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["loanId", "applicationId", "customerUid", "customerName", "principalPaisa", "interestPaisa", "totalRepaymentPaisa", "paidTotalPaisa", "remainingPaisa", "status", "disbursedAt", "updatedAt"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "Individual loan repayment installment schedule item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loanId": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "installmentNumber": { "type": "integer" },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "duePaisa": { "type": "integer" },
+        "principalPortionPaisa": { "type": "integer" },
+        "interestPortionPaisa": { "type": "integer" },
+        "paidPaisa": { "type": "integer" },
+        "remainingPaisa": { "type": "integer" },
+        "status": { "type": "string", "enum": ["upcoming", "due_today", "partially_paid", "paid", "overdue", "rescheduled", "waived"] },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "rescheduleReason": { "type": "string", "maxLength": 300 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "loanId", "customerUid", "installmentNumber", "dueDate", "duePaisa", "paidPaisa", "remainingPaisa", "status", "updatedAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Customer manual MFS submission or officer cash collection record.",
+      "type": "object",
+      "properties": {
+        "paymentRefId": { "type": "string", "minLength": 6, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "loanId": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "installmentId": { "type": "string", "maxLength": 80 },
+        "installmentNumber": { "type": "integer" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "provider": { "type": "string", "enum": ["bkash", "nagad", "rocket", "cash", "bank_transfer"] },
+        "amountPaisa": { "type": "integer" },
+        "transactionId": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "paymentDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "screenshotUrl": { "type": "string", "maxLength": 1024 },
+        "status": { "type": "string", "enum": ["pending_verification", "verified", "rejected", "correction_requested"] },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "collectedByUid": { "type": "string", "maxLength": 128 },
+        "verifiedByUid": { "type": "string", "maxLength": 128 },
+        "receiptNumber": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["paymentRefId", "loanId", "customerUid", "customerName", "provider", "amountPaisa", "transactionId", "paymentDate", "status", "createdAt", "updatedAt"]
+    },
+    "PaymentTxLock": {
+      "title": "PaymentTxLock",
+      "description": "Atomic lock collection preventing duplicate Transaction IDs across providers.",
+      "type": "object",
+      "properties": {
+        "txKey": { "type": "string", "minLength": 4, "maxLength": 120, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentRefId": { "type": "string", "minLength": 6, "maxLength": 60 },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["txKey", "paymentRefId", "customerUid", "createdAt"]
+    },
+    "FinancialAccount": {
+      "title": "FinancialAccount",
+      "description": "Organization financial account (Cash, Bank, bKash, Nagad, Rocket) derived from ledger mutations.",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "type": { "type": "string", "enum": ["cash", "bank", "bkash", "nagad", "rocket"] },
+        "balancePaisa": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountId", "name", "type", "balancePaisa", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable double-entry accounting record.",
+      "type": "object",
+      "properties": {
+        "entryId": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referenceId": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "entryType": { "type": "string", "enum": ["disbursement", "principal_recovery", "interest_income", "service_charge", "other_income", "operating_expense", "reversal"] },
+        "debitAccount": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "creditAccount": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "amountPaisa": { "type": "integer" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["entryId", "referenceId", "entryType", "debitAccount", "creditAccount", "amountPaisa", "description", "createdByUid", "createdAt"]
+    },
+    "IncomeExpenseRecord": {
+      "title": "IncomeExpenseRecord",
+      "description": "Categorized operational income or expense entry.",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["income", "expense"] },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "accountId": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "amountPaisa": { "type": "integer" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "recordedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "dateISO": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "kind", "category", "accountId", "amountPaisa", "description", "recordedByUid", "dateISO", "createdAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Organization branch metadata.",
+      "type": "object",
+      "properties": {
+        "branchId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchCode": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "managerUid": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["branchId", "branchCode", "name", "address", "active", "createdAt"]
+    },
+    "EmployeeRecord": {
+      "title": "EmployeeRecord",
+      "description": "Employee and collection officer HR record.",
+      "type": "object",
+      "properties": {
+        "employeeId": { "type": "string", "minLength": 2, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "mobile": { "type": "string", "minLength": 11, "maxLength": 20 },
+        "email": { "type": "string", "maxLength": 160 },
+        "designation": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["admin", "employee", "collection_officer"] },
+        "address": { "type": "string", "maxLength": 300 },
+        "joiningDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "branchId": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["employeeId", "name", "mobile", "designation", "role", "joiningDate", "status", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification and payment reminder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "category": { "type": "string", "enum": ["kyc", "loan", "payment", "reminder", "overdue", "system"] },
+        "read": { "type": "boolean" },
+        "snoozedUntil": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientUid", "title", "body", "category", "read", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer complaint, question, or payment issue ticket.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "minLength": 4, "maxLength": 60, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["complaint", "question", "payment_issue", "assistance"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 4, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "internalNotes": { "type": "string", "maxLength": 1000 },
+        "replies": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "customerUid", "customerName", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable permanent audit log for role changes, approvals, disbursements, and ledger actions.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 4, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorRole": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorRole", "action", "targetCollection", "targetId", "details", "createdAt"]
+    },
+    "SystemSettingsDoc": {
+      "title": "SystemSettingsDoc",
+      "description": "Configurable organization, payment provider, and reminder schedule settings.",
+      "type": "object",
+      "properties": {
+        "organizationNameBn": { "type": "string", "maxLength": 120 },
+        "organizationNameEn": { "type": "string", "maxLength": 120 },
+        "officeAddress": { "type": "string", "maxLength": 300 },
+        "contactPhone": { "type": "string", "maxLength": 30 },
+        "paymentProviders": { "type": "object" },
+        "reminderSchedule": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["updatedAt"]
+    }
+  },
+  "firestore": {
+    "/system_settings/bootstrap": {
+      "schema": { "$ref": "#/entities/BootstrapLock" },
+      "description": "Immutable first Super Admin ownership lock."
+    },
+    "/system_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettingsDoc" },
+      "description": "Organization, payment provider numbers, and reminder schedule settings."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User accounts and role assignments."
+    },
+    "/roles/{userId}": {
+      "schema": { "$ref": "#/entities/RoleRecord" },
+      "description": "Authoritative RBAC lookup documents."
+    },
+    "/customer_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "PII-isolated customer demographic and address records."
+    },
+    "/kyc_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/KycSubmission" },
+      "description": "Customer KYC submissions and verification status."
+    },
+    "/loan_products/{productId}": {
+      "schema": { "$ref": "#/entities/LoanProduct" },
+      "description": "Configurable loan products and rate terms."
+    },
+    "/loan_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/LoanApplication" },
+      "description": "Customer loan applications and approval workflow."
+    },
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Activated and completed loans."
+    },
+    "/installments/{installmentId}": {
+      "schema": { "$ref": "#/entities/Installment" },
+      "description": "Generated loan installment schedules."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "Manual bKash/Nagad/Rocket and Cash collection payment records."
+    },
+    "/payment_tx_locks/{txKey}": {
+      "schema": { "$ref": "#/entities/PaymentTxLock" },
+      "description": "Atomic duplicate Transaction ID locks."
+    },
+    "/financial_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/FinancialAccount" },
+      "description": "Company financial accounts derived from ledger operations."
+    },
+    "/ledger_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "Immutable double-entry financial ledger records."
+    },
+    "/income_records/{recordId}": {
+      "schema": { "$ref": "#/entities/IncomeExpenseRecord" },
+      "description": "Categorized income records."
+    },
+    "/expense_records/{recordId}": {
+      "schema": { "$ref": "#/entities/IncomeExpenseRecord" },
+      "description": "Categorized expense records."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Organization branches."
+    },
+    "/employees/{employeeId}": {
+      "schema": { "$ref": "#/entities/EmployeeRecord" },
+      "description": "Employees and collection officers."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notifications and reminders."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer support tickets."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable system audit trail."
+    }
+  }
+}
